@@ -1,0 +1,156 @@
+# @codevigil/server
+
+## 3.3.0
+
+### Minor Changes
+
+- 5e647bb: Review comments now post inline only for critical and high findings. Each inline comment includes a collapsed "How to verify" section and a collapsed prompt an AI agent can use to fix the finding. The summary comment is still posted and, when a previous review exists, lists findings that have disappeared since then. The summary itself continues to be edited in place.
+- 2c35f26: The GitHub App publishes a `codevigil/security` check run. It fails when a security finding is at or above a configurable threshold (default: critical) and stays failed on that commit until a later review no longer contains the finding. The App also uploads a SARIF report to GitHub code scanning. `checks: write` and `security_events: write` are required, and adding them asks existing installations to re-consent.
+- 28b5d39: Config, lenses, and the dependency graph are read only from the default branch or a protected branch. `codevigil/graph` was an unprotected orphan branch; it is used only when that branch is protected, and a graph file on the default branch is preferred. `codevigil review --pr` and `--mr` do not load `.codevigil.json`, `.codevigil/lenses`, or `.codevigil/graph.json` from the pull request head. A fork or an author without write permission cannot supply those inputs.
+
+### Patch Changes
+
+- Updated dependencies [5e647bb]
+- Updated dependencies [2c35f26]
+- Updated dependencies [79d57b3]
+- Updated dependencies [c0314f5]
+- Updated dependencies [28b5d39]
+  - codevigil-core@3.9.0
+  - codevigil-db@3.9.0
+  - codevigil-forge@3.9.0
+  - @codevigil/types@3.0.11
+
+## 3.2.4
+
+### Patch Changes
+
+- Updated dependencies [d9827d0]
+- Updated dependencies [97ee9af]
+- Updated dependencies [97a5c74]
+- Updated dependencies [07a06f8]
+- Updated dependencies [455967a]
+- Updated dependencies [0ebccde]
+  - codevigil-core@3.8.0
+  - codevigil-db@3.8.0
+  - codevigil-forge@3.8.0
+  - @codevigil/types@3.0.10
+
+## 3.2.3
+
+### Patch Changes
+
+- Updated dependencies [870b616]
+  - codevigil-core@3.7.1
+  - codevigil-forge@3.7.1
+  - @codevigil/types@3.0.9
+  - codevigil-db@3.7.1
+
+## 3.2.2
+
+### Patch Changes
+
+- Updated dependencies
+  - codevigil-core@3.7.0
+  - codevigil-db@3.7.0
+  - codevigil-forge@3.7.0
+  - @codevigil/types@3.0.8
+
+## 3.2.1
+
+### Patch Changes
+
+- Updated dependencies [48ebc73]
+  - codevigil-core@3.6.1
+  - codevigil-db@3.6.1
+  - codevigil-forge@3.6.1
+  - @codevigil/types@3.0.7
+
+## 3.2.0
+
+### Minor Changes
+
+- Opt in to `/codevigil explain` from repository and installation settings (`explanationsEnabled`), and publish progress replies on their own channel (#445).
+
+### Patch Changes
+
+- Updated dependencies
+  - @codevigil/types@3.0.6
+  - codevigil-core@3.6.0
+  - codevigil-db@3.6.0
+  - codevigil-forge@3.6.0
+
+## 3.1.1
+
+### Patch Changes
+
+- Updated dependencies
+  - codevigil-core@3.5.0
+  - codevigil-db@3.5.0
+  - codevigil-forge@3.5.0
+  - @codevigil/types@3.0.5
+
+## 3.1.0
+
+### Minor Changes
+
+- 1f62ef2: Add a reaper that recovers issue-triage drafts stuck in `APPROVED` after a poster process crashed between posting the GitHub comment and recording it. A per-draft HTML marker (`<!-- codevigil-issue-draft:{id} -->`) is embedded in the posted comment so the reaper can correlate exactly; on each tick it lists the issue's comments and, if the draft's marker is found on an app-bot-authored comment, records it as `POSTED` (never re-posting), otherwise releases the claim back to `DRAFT` for a human to retry. Read failures skip (never act on an ambiguous read). Runs as a self-guarded `setInterval` in the issue-analysis worker; tunable via `ISSUE_DRAFT_REAPER_ENABLED` / `ISSUE_DRAFT_REAPER_INTERVAL_MS` / `ISSUE_DRAFT_REAPER_STALE_MS`, and `GITHUB_APP_SLUG` for exact bot-author verification.
+
+### Patch Changes
+
+- Updated dependencies [fefa99e]
+- Updated dependencies [56dca64]
+- Updated dependencies [8411136]
+- Updated dependencies [a1239d3]
+- Updated dependencies [fdfacff]
+- Updated dependencies [089a5b6]
+- Updated dependencies [91930f4]
+- Updated dependencies [8f11441]
+- Updated dependencies [bbdd7a4]
+- Updated dependencies [a86a886]
+- Updated dependencies [3a25d6f]
+  - codevigil-core@3.4.0
+  - codevigil-db@3.4.0
+  - codevigil-forge@3.4.0
+  - @codevigil/types@3.0.4
+
+## 3.0.3
+
+### Patch Changes
+
+- Updated dependencies
+- Updated dependencies [8989e0d]
+  - codevigil-core@3.3.0
+  - codevigil-forge@3.3.0
+  - @codevigil/types@3.0.3
+  - codevigil-db@3.3.0
+
+## 3.0.2
+
+### Patch Changes
+
+- Updated dependencies [8cc5cdd]
+  - codevigil-core@3.2.0
+  - codevigil-db@3.2.0
+  - codevigil-forge@3.2.0
+  - @codevigil/types@3.0.2
+
+## 3.0.1
+
+### Patch Changes
+
+- Updated dependencies [a2a537e]
+  - codevigil-forge@3.1.0
+  - codevigil-core@3.1.0
+  - @codevigil/types@3.0.1
+  - codevigil-db@3.1.0
+
+## 2.8.2
+
+### Patch Changes
+
+- Updated dependencies [2c4480b]
+- Updated dependencies [e1fbfad]
+- Updated dependencies
+  - codevigil-core@3.0.0
+  - codevigil-db@3.0.0
+  - @codevigil/types@2.8.2
