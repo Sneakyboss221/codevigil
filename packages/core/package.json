@@ -60,7 +60,7 @@
     "@scip-code/scip": "^0.10.0",
     "ai": "^7.1.1",
     "fts5-sql-bundle": "^1.0.2",
-    "minimatch": "^11.0.13",
+    "minimatch": "^11.0.28",
     "web-tree-sitter": "^0.27.3",
     "zod": "^4.6.7"
   },
