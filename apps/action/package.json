@@ -1,0 +1,35 @@
+{
+  "name": "@codevigil/action",
+  "version": "3.0.11",
+  "private": true,
+  "author": "sneakyboss221",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.ts --bundle --platform=node --format=esm --target=node24 --outfile=dist/index.js --sourcemap --external:@xenova/transformers --legal-comments=none --banner:js=\"import { createRequire as __codevigilCreateRequire } from 'node:module'; const require = __codevigilCreateRequire(import.meta.url);\"",
+    "build:tsc": "tsc",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:mutation": "npx stryker run",
+    "test:mutation:report": "npx stryker run --reporters clear-text,html",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@actions/cache": "^6.3.0",
+    "@actions/core": "^3.0.1",
+    "@actions/exec": "^3.0.0",
+    "@actions/github": "^9.1.1",
+    "fts5-sql-bundle": "^1.0.2",
+    "codevigil-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/typescript-checker": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
+    "@types/node": "^26.6.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
