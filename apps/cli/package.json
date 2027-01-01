@@ -1,0 +1,66 @@
+{
+  "name": "codevigil",
+  "version": "3.9.0",
+  "private": false,
+  "type": "module",
+  "description": "AI-powered code review from the command line",
+  "author": "sneakyboss221",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sneakyboss221/codevigil.git",
+    "directory": "apps/cli"
+  },
+  "homepage": "https://github.com/sneakyboss221/codevigil#readme",
+  "bugs": {
+    "url": "https://github.com/sneakyboss221/codevigil/issues"
+  },
+  "keywords": [
+    "codevigil",
+    "code-review",
+    "ai",
+    "cli",
+    "github",
+    "llm",
+    "static-analysis",
+    "multi-agent",
+    "gpt",
+    "developer-tools"
+  ],
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "bin": {
+    "codevigil": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx src/index.ts",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "chalk": "^6.0.1",
+    "commander": "^15.1.0",
+    "dotenv": "^18.0.10",
+    "fts5-sql-bundle": "^1.0.2",
+    "codevigil-core": "workspace:*",
+    "codevigil-forge": "workspace:*",
+    "codevigil-triage-engine": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
