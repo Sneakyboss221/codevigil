@@ -1,0 +1,64 @@
+{
+  "name": "codevigil-forge",
+  "version": "3.9.0",
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "description": "Forge-agnostic ports and domain types for CODEVIGIL (GitHub and GitLab adapters; Gitea is a kind only)",
+  "author": "sneakyboss221",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sneakyboss221/codevigil.git",
+    "directory": "packages/forge"
+  },
+  "homepage": "https://github.com/sneakyboss221/codevigil#readme",
+  "bugs": {
+    "url": "https://github.com/sneakyboss221/codevigil/issues"
+  },
+  "keywords": [
+    "codevigil",
+    "forge",
+    "github",
+    "gitlab",
+    "gitea",
+    "code-review"
+  ],
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc && node scripts/copy-impl-assets.mjs",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "lint": "node scripts/lint-boundary.mjs && node scripts/lint-server-forge-boundary.mjs",
+    "lint:boundary": "node scripts/lint-boundary.mjs",
+    "lint:server-forge-boundary": "node scripts/lint-server-forge-boundary.mjs",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "codevigil-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

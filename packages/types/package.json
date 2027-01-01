@@ -1,0 +1,33 @@
+{
+  "name": "@codevigil/types",
+  "version": "3.0.11",
+  "private": true,
+  "type": "module",
+  "description": "Shared API types for CODEVIGIL dashboard and server",
+  "author": "sneakyboss221",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "codevigil-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.1",
+    "typescript": "^7.1.2"
+  }
+}

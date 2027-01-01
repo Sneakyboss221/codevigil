@@ -1,0 +1,67 @@
+{
+  "name": "codevigil-db",
+  "version": "3.9.0",
+  "private": false,
+  "type": "module",
+  "description": "Database layer for CODEVIGIL \u2014 AI-powered code reviewer",
+  "author": "sneakyboss221",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sneakyboss221/codevigil.git",
+    "directory": "packages/db"
+  },
+  "homepage": "https://github.com/sneakyboss221/codevigil#readme",
+  "bugs": {
+    "url": "https://github.com/sneakyboss221/codevigil/issues"
+  },
+  "keywords": [
+    "codevigil",
+    "database",
+    "drizzle",
+    "code-review"
+  ],
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:watch": "vitest",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run build",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/migrate.ts",
+    "db:push": "drizzle-kit push",
+    "db:studio": "drizzle-kit studio"
+  },
+  "dependencies": {
+    "drizzle-orm": "^0.45.4",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@testcontainers/postgresql": "12.2.3",
+    "@types/node": "^26.6.1",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
