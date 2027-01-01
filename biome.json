@@ -1,0 +1,251 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!.next",
+      "!*.min.js",
+      "!pnpm-lock.yaml",
+      "!packages/db/drizzle/meta",
+      "!**/*.md",
+      "!.codevigil"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "useArrowFunction": "off"
+      },
+      "correctness": {
+        "noUnusedVariables": "warn",
+        "noUnusedImports": "warn",
+        "noUnsafeOptionalChaining": "warn"
+      },
+      "suspicious": {
+        "noExplicitAny": "warn",
+        "noAssignInExpressions": "warn",
+        "noImplicitAnyLet": "warn",
+        "noArrayIndexKey": "warn",
+        "noNonNullAssertedOptionalChain": "warn",
+        "noUnknownAtRules": "warn"
+      },
+      "style": {
+        "noNonNullAssertion": "warn"
+      },
+      "a11y": {
+        "noSvgWithoutTitle": "warn",
+        "useButtonType": "warn",
+        "noLabelWithoutControl": "warn",
+        "noStaticElementInteractions": "warn",
+        "useKeyWithClickEvents": "warn",
+        "useSemanticElements": "warn"
+      }
+    }
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "trailingCommas": "all"
+    }
+  },
+  "css": {
+    "parser": {
+      "cssModules": true,
+      "tailwindDirectives": true
+    },
+    "linter": {
+      "enabled": true
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "**/*.test.ts",
+        "**/*.test.tsx",
+        "**/*.spec.ts",
+        "**/__tests__/**",
+        "**/__integration__/**",
+        "**/test/**"
+      ],
+      "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } }
+    },
+    {
+      "includes": ["packages/forge/**"],
+      "linter": {
+        "rules": {
+          "performance": {
+            "noBarrelFile": "off"
+          },
+          "style": {
+            "useImportType": "error",
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@codevigil/server": "packages/forge MUST NOT import the server app (R-AGNOSTIC).",
+                  "codevigil-server": "packages/forge MUST NOT import the server app (R-AGNOSTIC)."
+                },
+                "patterns": [
+                  {
+                    "group": ["**/apps/server/**", "../**/apps/server/**"],
+                    "message": "packages/forge MUST NOT import apps/server (R-AGNOSTIC)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["packages/core/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "codevigil-forge": "codevigil-core MUST NOT import codevigil-forge — core stays forge-agnostic (R-AGNOSTIC).",
+                  "@codevigil/forge": "codevigil-core MUST NOT import @codevigil/forge — core stays forge-agnostic (R-AGNOSTIC)."
+                },
+                "patterns": [
+                  {
+                    "group": ["**/packages/forge/**", "../forge/**", "../**/packages/forge/**"],
+                    "message": "codevigil-core MUST NOT import packages/forge (R-AGNOSTIC)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["apps/server/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "./client.js": {
+                    "message": "FORGE BOUNDARY (R-AGNOSTIC 1.6): the client.ts forge-adapter fns are @internal — consume them via GitHubForgeAdapter built through apps/server/src/github/forge-adapter-factory.ts (makeGitHubAdapter). getInstallationToken/verifyWebhookSignature stay importable.",
+                    "importNames": [
+                      "fetchPRDiff",
+                      "fetchPRDetails",
+                      "getPRFileList",
+                      "getPRCommitMessages",
+                      "postComment",
+                      "findExistingComment",
+                      "deleteComment",
+                      "updateComment",
+                      "addCommentReaction",
+                      "fetchGraphFromBranch",
+                      "fetchGraphMetadata",
+                      "fetchFileContents",
+                      "searchCode"
+                    ]
+                  },
+                  "./github/client.js": {
+                    "message": "FORGE BOUNDARY (R-AGNOSTIC 1.6): the client.ts forge-adapter fns are @internal — consume them via GitHubForgeAdapter built through apps/server/src/github/forge-adapter-factory.ts (makeGitHubAdapter). getInstallationToken/verifyWebhookSignature stay importable.",
+                    "importNames": [
+                      "fetchPRDiff",
+                      "fetchPRDetails",
+                      "getPRFileList",
+                      "getPRCommitMessages",
+                      "postComment",
+                      "findExistingComment",
+                      "deleteComment",
+                      "updateComment",
+                      "addCommentReaction",
+                      "fetchGraphFromBranch",
+                      "fetchGraphMetadata",
+                      "fetchFileContents",
+                      "searchCode"
+                    ]
+                  },
+                  "../github/client.js": {
+                    "message": "FORGE BOUNDARY (R-AGNOSTIC 1.6): the client.ts forge-adapter fns are @internal — consume them via GitHubForgeAdapter built through apps/server/src/github/forge-adapter-factory.ts (makeGitHubAdapter). getInstallationToken/verifyWebhookSignature stay importable.",
+                    "importNames": [
+                      "fetchPRDiff",
+                      "fetchPRDetails",
+                      "getPRFileList",
+                      "getPRCommitMessages",
+                      "postComment",
+                      "findExistingComment",
+                      "deleteComment",
+                      "updateComment",
+                      "addCommentReaction",
+                      "fetchGraphFromBranch",
+                      "fetchGraphMetadata",
+                      "fetchFileContents",
+                      "searchCode"
+                    ]
+                  },
+                  "../../github/client.js": {
+                    "message": "FORGE BOUNDARY (R-AGNOSTIC 1.6): the client.ts forge-adapter fns are @internal — consume them via GitHubForgeAdapter built through apps/server/src/github/forge-adapter-factory.ts (makeGitHubAdapter). getInstallationToken/verifyWebhookSignature stay importable.",
+                    "importNames": [
+                      "fetchPRDiff",
+                      "fetchPRDetails",
+                      "getPRFileList",
+                      "getPRCommitMessages",
+                      "postComment",
+                      "findExistingComment",
+                      "deleteComment",
+                      "updateComment",
+                      "addCommentReaction",
+                      "fetchGraphFromBranch",
+                      "fetchGraphMetadata",
+                      "fetchFileContents",
+                      "searchCode"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "apps/server/src/github/forge-adapter-factory.ts",
+        "apps/server/**/*.test.ts",
+        "apps/server/**/*.test.tsx",
+        "apps/server/**/*.spec.ts",
+        "apps/server/**/__tests__/**",
+        "apps/server/**/__integration__/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,48 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Private keys
+*.pem
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Turbo
+.turbo/
+
+# Test coverage
+coverage/
+
+# Mutation testing reports
+reports/
+.stryker-tmp/
+
+# Static analysis caches
+.semgrep/
+.trivy/
+
+# Logs
+*.log
+DEPLOY-GUIDE.md
+
+# Cloudflare Pages build output
+_site/
+
+# gentle-ai skill-registry (machine-local, auto-generated)
+.atl/
