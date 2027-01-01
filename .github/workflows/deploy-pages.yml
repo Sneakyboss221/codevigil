@@ -1,0 +1,86 @@
+# ============================================
+# CODEVIGIL v2 — Deploy to GitHub Pages
+# ============================================
+# Assembles landing page + React dashboard + Docsify docs
+# into a single GitHub Pages deployment.
+#
+# Final URL structure:
+#   /              → Landing page (static HTML)
+#   /app/          → Dashboard (React SPA)
+#   /docs/         → Documentation (Docsify)
+
+name: Deploy Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/dashboard/**"
+      - "docs/**"
+      - "landing/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch: # Manual trigger from GitHub Actions UI
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & Assemble
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22.22.2
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build dashboard
+        run: pnpm exec turbo build --filter=@codevigil/dashboard
+        env:
+          VITE_API_URL: ${{ vars.API_URL || 'https://api.codevigil.dev' }}
+
+      - name: Assemble Pages artifact
+        run: |
+          mkdir -p _site
+          cp landing/index.html _site/
+          cp landing/favicon.svg _site/
+          cp -r apps/dashboard/dist _site/app
+          cp -r docs _site/docs
+          touch _site/.nojekyll
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,194 @@
+# ============================================
+# CODEVIGIL — CI Pipeline
+# ============================================
+# Runs on PRs to main (fast gate) and on pushes to main (+ coverage).
+# Path-filtered: doc-only changes skip the heavy jobs.
+# Setup (pnpm + Node + install) is centralized in .github/actions/setup.
+
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Least-privilege: CI only reads the repo.
+permissions:
+  contents: read
+
+jobs:
+  # ── Detect Changes ─────────────────────────────────────────
+  changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Detect changed paths
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            code:
+              - 'apps/**'
+              - 'packages/**'
+              - 'templates/**'
+              - 'action.yml'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - 'turbo.json'
+              - 'biome.json'
+              - 'tsconfig*.json'
+              - '.npmrc'
+              - 'docker-compose.yml'
+              - '.dockerignore'
+              - 'render.yaml'
+              - '.github/workflows/**'
+              - '.github/actions/**'
+
+  # ── Security Scanning (blocking) ───────────────────────────
+  security:
+    name: Security Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup
+        uses: ./.github/actions/setup
+      - name: Audit dependencies (OSV)
+        run: |
+          # npm retired the endpoint pnpm audit uses (HTTP 410 on
+          # /-/npm/v1/security/audits, pnpm 9.x never migrated to the bulk
+          # endpoint), so `pnpm audit` fails unconditionally. Use OSV.dev, which
+          # scans the pnpm lockfile directly. A non-zero exit fails this job
+          # and CI Gate. Transitive fixes live in pnpm-workspace.yaml overrides.
+          # Time-bounded ignores, if any, live in osv-scanner.toml next to the lockfile.
+          curl -sSfL -o osv-scanner "https://github.com/google/osv-scanner/releases/download/v2.6.0/osv-scanner_linux_amd64"
+          chmod +x osv-scanner
+          ./osv-scanner --lockfile=pnpm-lock.yaml
+
+  # ── Typecheck & Build ──────────────────────────────────────
+  check:
+    name: Typecheck & Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup
+        uses: ./.github/actions/setup
+      - name: Typecheck all packages
+        run: pnpm exec turbo typecheck
+      - name: Build all packages
+        run: pnpm exec turbo build
+
+  # ── Lint ───────────────────────────────────────────────────
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup
+        uses: ./.github/actions/setup
+      - name: Lint
+        run: pnpm lint
+
+  # ── Security false-positive evaluation (deterministic fixture harness:
+  # static-scan + triage + verifyBeforePublish; no LLM keys) ──
+  security-fp-eval:
+    name: Security FP Eval
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: [changes, check]
+    if: needs.changes.outputs.code == 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup
+        uses: ./.github/actions/setup
+      - name: Run security false-positive evaluation
+        run: pnpm test:security-fp
+      - name: Run production-quality false-positive evaluation
+        run: pnpm test:production-fp
+
+  # ── Tests + Coverage (PR gate + main push) ─────────────────
+  # PRODOPS-009: coverage now runs (and its per-package thresholds are enforced,
+  # see apps/*/vitest.config.ts and packages/*/vitest.config.ts) on every PR, not
+  # just after merge — a regression is caught before it lands, not after. This
+  # replaces the previous split of a coverage-less "Tests" job on PRs and a
+  # separate "Tests + Coverage" job on push: running turbo once with coverage
+  # covers both cases without doubling the test run per event.
+  test:
+    name: Tests + Coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: [changes, check]
+    if: needs.changes.outputs.code == 'true'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Setup
+        uses: ./.github/actions/setup
+      - name: Run tests with coverage
+        run: pnpm exec turbo test:coverage
+        env:
+          ENCRYPTION_KEY: "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+      # Coverage HTML/JSON reports are only archived on push to main (not on every
+      # PR run) to avoid piling up artifact storage for runs that are superseded
+      # by the next commit anyway; the threshold gate above already ran for PRs.
+      - name: Upload coverage reports
+        if: always() && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-reports
+          path: |
+            packages/*/coverage/
+            apps/*/coverage/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # ── Required-status wrap-up (always reports; path-skip = skipped, not fail) ──
+  ci-gate:
+    name: CI Gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: always()
+    needs: [changes, check, lint, test, security, security-fp-eval]
+    steps:
+      - name: Fail unless required jobs succeeded or skipped
+        run: |
+          if [ "${{ needs.changes.result }}" != "success" ]; then
+            echo "Detect Changes must succeed (got ${{ needs.changes.result }})"
+            exit 1
+          fi
+          for result in \
+            "${{ needs.check.result }}" \
+            "${{ needs.lint.result }}" \
+            "${{ needs.test.result }}" \
+            "${{ needs.security.result }}" \
+            "${{ needs.security-fp-eval.result }}"; do
+            if [ "$result" != "success" ] && [ "$result" != "skipped" ]; then
+              echo "Required job ended with $result (want success or skipped)"
+              exit 1
+            fi
+          done
