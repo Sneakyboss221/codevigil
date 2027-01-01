@@ -1,0 +1,74 @@
+{
+  "name": "codevigil-core",
+  "version": "3.9.0",
+  "private": false,
+  "type": "module",
+  "description": "Core review engine for CODEVIGIL \u2014 AI-powered multi-agent code reviewer",
+  "author": "sneakyboss221",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sneakyboss221/codevigil.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/sneakyboss221/codevigil#readme",
+  "bugs": {
+    "url": "https://github.com/sneakyboss221/codevigil/issues"
+  },
+  "keywords": [
+    "codevigil",
+    "code-review",
+    "ai",
+    "multi-agent",
+    "llm",
+    "static-analysis",
+    "github"
+  ],
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc && node scripts/copy-assets.mjs",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit -p tsconfig.scripts.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:security-fp": "vitest run src/security/fp-eval/fp-eval.test.ts",
+    "test:production-fp": "vitest run src/production/fp-eval/fp-eval.test.ts",
+    "test:watch": "vitest",
+    "test:mutate": "stryker run",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "@ai-sdk/openai": "^4.0.130",
+    "@ai-sdk/openai-compatible": "^3.0.100",
+    "@bufbuild/protobuf": "^2.17.0",
+    "@cursorless/tree-sitter-wasms": "^0.14.0",
+    "@scip-code/scip": "^0.10.0",
+    "ai": "^7.1.1",
+    "fts5-sql-bundle": "^1.0.2",
+    "minimatch": "^11.0.13",
+    "web-tree-sitter": "^0.27.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
+    "@types/node": "^26.6.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
