@@ -87,7 +87,10 @@ const FIXTURE_DIR = resolve(
   import.meta.dirname,
   '../../../../packages/core/test/fixtures/scip-go-sample',
 );
-const FIXTURE_SCIP_PATH = join(FIXTURE_DIR, 'index.scip');
+const FIXTURE_SCIP_PATH = resolve(
+  import.meta.dirname,
+  '../../../../packages/core/test/fixtures/scip-ts-sample/index.scip',
+);
 
 /** Minimal typed shape for parsing a serialized `graph.json` in assertions. */
 interface ParsedGraphFixture {

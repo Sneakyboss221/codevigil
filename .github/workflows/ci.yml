@@ -149,6 +149,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup
         uses: ./.github/actions/setup
+      - name: Build Action bundle for build-config test
+        run: pnpm exec turbo build --filter=@codevigil/action
       - name: Run tests with coverage
         run: pnpm exec turbo test:coverage
         env:
