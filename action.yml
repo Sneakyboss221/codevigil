@@ -1,0 +1,150 @@
+name: "CODEVIGIL Code Review"
+description: "AI-powered multi-agent code review for PRs with built-in static analysis."
+
+branding:
+  icon: "eye"
+  color: "purple"
+
+inputs:
+  provider:
+    description: >-
+      LLM provider. gateway (default — mcp-llm-bridge), openai-compatible
+      (any OpenAI-compatible chat API; requires base-url, api-key, and model),
+      cli-bridge (local CLIs), or ollama (local). groq is a deprecated alias of
+      openai-compatible pinned to https://api.groq.com/openai/v1 (requires
+      api-key; base-url is ignored). Legacy values (github, anthropic, openai,
+      google, qwen, etc.) are remapped to "gateway". groq is not remapped.
+    required: false
+    default: "gateway"
+
+  model:
+    description: >-
+      LLM model identifier. For gateway/cli-bridge, use "auto" to let the
+      provider select the best available model. Required for openai-compatible.
+      For groq, a Groq model id such as "openai/gpt-oss-120b" (default when omitted).
+    required: false
+
+  base-url:
+    description: >-
+      Base URL for provider openai-compatible (OpenAI-compatible /v1 root,
+      for example https://api.groq.com/openai/v1, https://openrouter.ai/api/v1,
+      or a local LM Studio / vLLM server). Required for openai-compatible.
+      Ignored by other providers, including the deprecated groq alias.
+    required: false
+
+  mode:
+    description: >-
+      Review mode. simple, workflow, consensus, diagnostic, fan-out, or hybrid-4r.
+      Default is simple. hybrid-4r is fan-out with pinLensesToFirst forced on.
+    required: false
+    default: "simple"
+
+  api-key:
+    description: >-
+      LLM provider credential. Required for openai-compatible and for the
+      deprecated groq alias (Groq API key, GROQ_API_KEY). For gateway: bearer
+      token. For cli-bridge: tool API key (optional). For ollama: not required.
+      The value is never logged.
+    required: false
+
+  github-token:
+    description: >-
+      GitHub token for fetching PR diffs and posting comments.
+      Defaults to the automatic GITHUB_TOKEN.
+    required: false
+    default: ${{ github.token }}
+
+  enabled-tools:
+    description: >-
+      Comma-separated list of tool names to force-enable (overrides auto-detect).
+      Example: "ruff,clippy,bandit". See README for the 19-tool registry.
+    required: false
+    default: ""
+
+  disabled-tools:
+    description: >-
+      Comma-separated list of tool names to force-disable (overrides always-on and auto-detect).
+      Example: "gitleaks,cpd". See README for the 19-tool registry.
+    required: false
+    default: ""
+
+  enable-semgrep:
+    description: >-
+      [DEPRECATED — use disabled-tools instead]
+      Enable Semgrep security analysis. Runs directly on the runner.
+      First run installs via pip (~2 min), subsequent runs use cache (~10s).
+    required: false
+    default: "true"
+
+  enable-trivy:
+    description: >-
+      [DEPRECATED — use disabled-tools instead]
+      Enable Trivy vulnerability scanning. Runs directly on the runner.
+      First run installs via official script (~1 min), subsequent runs use cache (~5s).
+    required: false
+    default: "true"
+
+  enable-cpd:
+    description: >-
+      [DEPRECATED — use disabled-tools instead]
+      Enable PMD/CPD copy-paste detection. Runs directly on the runner.
+      First run downloads PMD (~1 min), subsequent runs use cache (~5s).
+    required: false
+    default: "true"
+
+  enable-memory:
+    description: >-
+      Enable review memory. Caches observations between runs via @actions/cache.
+      Set to 'false' to disable.
+    required: false
+    default: "true"
+
+  embedding-provider:
+    description: >-
+      Optional semantic-search embedding provider for review memory.
+      Options: none (default — keyword-only), openai-compatible (any
+      /v1/embeddings-compatible HTTP API: OpenAI, Voyage-compatible endpoints,
+      self-hosted servers). "local" is NOT available in the Action (no bundled
+      model) and is coerced to "none" with a warning.
+    required: false
+    default: "none"
+
+  embedding-model:
+    description: >-
+      Embedding model identifier for embedding-provider "openai-compatible"
+      (e.g. "text-embedding-3-small").
+    required: false
+
+  embedding-base-url:
+    description: >-
+      Base URL for the embedding-provider "openai-compatible" HTTP API
+      (e.g. "https://api.openai.com/v1").
+    required: false
+
+  embedding-api-key:
+    description: >-
+      API key/bearer token for the embedding-provider "openai-compatible" HTTP
+      API. Omit for unauthenticated self-hosted endpoints.
+    required: false
+
+  embedding-dimension:
+    description: >-
+      Expected vector dimension for embedding-provider "openai-compatible"
+      (e.g. "1536" for text-embedding-3-small).
+    required: false
+
+  embedding-candidate-k:
+    description: >-
+      Bounded cosine candidate set size for semantic memory search. Defaults
+      to 200.
+    required: false
+
+outputs:
+  status:
+    description: "Review status: PASSED, FAILED, NEEDS_HUMAN_REVIEW, or SKIPPED"
+  findings-count:
+    description: "Number of findings from the review"
+
+runs:
+  using: "node24"
+  main: "apps/action/dist/index.js"

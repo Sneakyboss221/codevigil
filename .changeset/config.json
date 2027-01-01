@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/@changesets/config@3.0.0/schema.json",
+  "changelog": "@changesets/cli/changelog",
+  "commit": false,
+  "fixed": [["codevigil", "codevigil-core", "codevigil-db", "codevigil-forge"]],
+  "linked": [],
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": ["@codevigil/action", "@codevigil/dashboard", "@codevigil/server", "@codevigil/types"]
+}
