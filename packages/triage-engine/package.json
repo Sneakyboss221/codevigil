@@ -1,0 +1,69 @@
+{
+  "name": "codevigil-triage-engine",
+  "version": "0.3.5",
+  "private": false,
+  "type": "module",
+  "description": "Config-driven code-aware issue triage and reproduction engine for CODEVIGIL",
+  "author": "sneakyboss221",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sneakyboss221/codevigil.git",
+    "directory": "packages/triage-engine"
+  },
+  "homepage": "https://github.com/sneakyboss221/codevigil#readme",
+  "bugs": {
+    "url": "https://github.com/sneakyboss221/codevigil/issues"
+  },
+  "keywords": [
+    "codevigil",
+    "triage",
+    "issue-triage",
+    "ai",
+    "reproduction"
+  ],
+  "engines": {
+    "node": ">=22.22.2"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "examples"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest",
+    "clean": "rm -rf dist",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": {
+    "codevigil-core": "workspace:*",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "@playwright/test": "^1.66.0"
+  },
+  "peerDependenciesMeta": {
+    "@playwright/test": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.1",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
