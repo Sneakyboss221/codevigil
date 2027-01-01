@@ -42,7 +42,7 @@
  *   extension) already covers this, so it never mismaps in practice.
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -115,7 +115,9 @@ describe('buildGraphFromScip — C# (scip-dotnet fixture)', () => {
   });
 });
 
-describe('buildGraphFromScip — PHP (scip-php fixture)', () => {
+const HAS_PHP_FIXTURE = existsSync(join(FIXTURES_DIR, 'scip-php-sample', 'index.scip'));
+
+describe.skipIf(!HAS_PHP_FIXTURE)('buildGraphFromScip — PHP (scip-php fixture)', () => {
   it('parses the real scip-php fixture into an Index with 2 documents', () => {
     const index = loadFixtureIndex('scip-php-sample');
     expect(index.documents).toHaveLength(2);

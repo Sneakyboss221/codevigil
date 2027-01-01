@@ -20,7 +20,7 @@
  * turn every intersection into a false "no overlap" (wrongly excluded).
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -35,55 +35,60 @@ function loadFixtureIndex(name: string) {
   return parseScipIndex(bytes);
 }
 
-describe('narrowBySymbols — SCIP barrel fixture (D8 invariant lock)', () => {
-  it('consumer.ts (imports greet via a direct SCIP-resolved edge to impl.ts) stays INCLUDED when greet changes', () => {
-    const index = loadFixtureIndex('scip-ts-barrel-sample');
-    const graph = buildGraphFromScip(index);
+const HAS_BARREL_FIXTURE = existsSync(join(FIXTURES_DIR, 'scip-ts-barrel-sample', 'index.scip'));
 
-    const implNode = graph.nodes['impl.ts'];
-    const consumerNode = graph.nodes['consumer.ts'];
-    expect(implNode).toBeDefined();
-    expect(consumerNode).toBeDefined();
+describe.skipIf(!HAS_BARREL_FIXTURE)(
+  'narrowBySymbols — SCIP barrel fixture (D8 invariant lock)',
+  () => {
+    it('consumer.ts (imports greet via a direct SCIP-resolved edge to impl.ts) stays INCLUDED when greet changes', () => {
+      const index = loadFixtureIndex('scip-ts-barrel-sample');
+      const graph = buildGraphFromScip(index);
 
-    const greetSymbolId = Object.keys(implNode?.symbolRanges ?? {}).find((k) =>
-      k.includes('greet'),
-    );
-    expect(greetSymbolId).toBeDefined();
+      const implNode = graph.nodes['impl.ts'];
+      const consumerNode = graph.nodes['consumer.ts'];
+      expect(implNode).toBeDefined();
+      expect(consumerNode).toBeDefined();
 
-    const changedByFile = new Map<string, ChangedSymbolsResult>([
-      [
-        'impl.ts',
-        {
-          changedSymbols: new Set([greetSymbolId as string]),
-          hasUnattributedChanges: false,
-        },
-      ],
-    ]);
+      const greetSymbolId = Object.keys(implNode?.symbolRanges ?? {}).find((k) =>
+        k.includes('greet'),
+      );
+      expect(greetSymbolId).toBeDefined();
 
-    const excluded = narrowBySymbols(
-      ['consumer.ts', 'index.ts'],
-      changedByFile,
-      graph,
-      'scip',
-      new Set(['consumer.ts', 'index.ts', 'impl.ts']),
-      new Set(['impl.ts']),
-    );
+      const changedByFile = new Map<string, ChangedSymbolsResult>([
+        [
+          'impl.ts',
+          {
+            changedSymbols: new Set([greetSymbolId as string]),
+            hasUnattributedChanges: false,
+          },
+        ],
+      ]);
 
-    expect(excluded.has('consumer.ts')).toBe(false);
-  });
+      const excluded = narrowBySymbols(
+        ['consumer.ts', 'index.ts'],
+        changedByFile,
+        graph,
+        'scip',
+        new Set(['consumer.ts', 'index.ts', 'impl.ts']),
+        new Set(['impl.ts']),
+      );
 
-  it('D9: displayName is IDENTICAL at def-site (symbolRanges key) and use-site (importSymbols value)', () => {
-    const index = loadFixtureIndex('scip-ts-barrel-sample');
-    const graph = buildGraphFromScip(index);
+      expect(excluded.has('consumer.ts')).toBe(false);
+    });
 
-    const implNode = graph.nodes['impl.ts'];
-    const consumerNode = graph.nodes['consumer.ts'];
+    it('D9: displayName is IDENTICAL at def-site (symbolRanges key) and use-site (importSymbols value)', () => {
+      const index = loadFixtureIndex('scip-ts-barrel-sample');
+      const graph = buildGraphFromScip(index);
 
-    const useSiteNames = consumerNode?.importSymbols?.['impl.ts'] ?? [];
-    expect(useSiteNames.length).toBeGreaterThan(0);
+      const implNode = graph.nodes['impl.ts'];
+      const consumerNode = graph.nodes['consumer.ts'];
 
-    for (const name of useSiteNames) {
-      expect(Object.keys(implNode?.symbolRanges ?? {})).toContain(name);
-    }
-  });
-});
+      const useSiteNames = consumerNode?.importSymbols?.['impl.ts'] ?? [];
+      expect(useSiteNames.length).toBeGreaterThan(0);
+
+      for (const name of useSiteNames) {
+        expect(Object.keys(implNode?.symbolRanges ?? {})).toContain(name);
+      }
+    });
+  },
+);

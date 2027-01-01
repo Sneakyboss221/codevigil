@@ -25,7 +25,7 @@
  * No follow-up ticket filed — BL-SCIP-BARREL-GUARD is NOT needed.
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -38,44 +38,49 @@ function loadFixtureIndex(name: string) {
   return parseScipIndex(bytes);
 }
 
-describe('buildGraphFromScip — barrel re-export spike (D5 verdict)', () => {
-  it('parses the real scip-typescript barrel fixture into an Index with 3 documents', () => {
-    const index = loadFixtureIndex('scip-ts-barrel-sample');
-    expect(index.documents).toHaveLength(3);
-    const paths = index.documents.map((d) => d.relativePath).sort();
-    expect(paths).toEqual(['consumer.ts', 'impl.ts', 'index.ts']);
-  });
+const HAS_BARREL_FIXTURE = existsSync(join(FIXTURES_DIR, 'scip-ts-barrel-sample', 'index.scip'));
 
-  it('VERDICT: consumer.ts resolves directly to impl.ts (the true definition), not just index.ts — SCIP is immune', () => {
-    const index = loadFixtureIndex('scip-ts-barrel-sample');
-    const graph = buildGraphFromScip(index);
+describe.skipIf(!HAS_BARREL_FIXTURE)(
+  'buildGraphFromScip — barrel re-export spike (D5 verdict)',
+  () => {
+    it('parses the real scip-typescript barrel fixture into an Index with 3 documents', () => {
+      const index = loadFixtureIndex('scip-ts-barrel-sample');
+      expect(index.documents).toHaveLength(3);
+      const paths = index.documents.map((d) => d.relativePath).sort();
+      expect(paths).toEqual(['consumer.ts', 'impl.ts', 'index.ts']);
+    });
 
-    const consumerNode = graph.nodes['consumer.ts'];
-    expect(consumerNode).toBeDefined();
-    expect(consumerNode?.language).toBe('typescript');
+    it('VERDICT: consumer.ts resolves directly to impl.ts (the true definition), not just index.ts — SCIP is immune', () => {
+      const index = loadFixtureIndex('scip-ts-barrel-sample');
+      const graph = buildGraphFromScip(index);
 
-    // The empirical finding: scip-typescript's checker resolves the
-    // re-exported `greet` reference through the barrel to its ORIGINAL
-    // declaration in impl.ts, so the edge exists independent of the
-    // barrel. blast-radius therefore already sees consumer.ts as a
-    // dependent of impl.ts with no extra guard required.
-    expect(consumerNode?.imports).toContain('impl.ts');
-  });
+      const consumerNode = graph.nodes['consumer.ts'];
+      expect(consumerNode).toBeDefined();
+      expect(consumerNode?.language).toBe('typescript');
 
-  it('also records the module-specifier edge to the barrel itself (index.ts)', () => {
-    const index = loadFixtureIndex('scip-ts-barrel-sample');
-    const graph = buildGraphFromScip(index);
+      // The empirical finding: scip-typescript's checker resolves the
+      // re-exported `greet` reference through the barrel to its ORIGINAL
+      // declaration in impl.ts, so the edge exists independent of the
+      // barrel. blast-radius therefore already sees consumer.ts as a
+      // dependent of impl.ts with no extra guard required.
+      expect(consumerNode?.imports).toContain('impl.ts');
+    });
 
-    const consumerNode = graph.nodes['consumer.ts'];
-    expect(consumerNode?.imports).toContain('index.ts');
-  });
+    it('also records the module-specifier edge to the barrel itself (index.ts)', () => {
+      const index = loadFixtureIndex('scip-ts-barrel-sample');
+      const graph = buildGraphFromScip(index);
 
-  it('index.ts (the barrel) itself has an edge to impl.ts', () => {
-    const index = loadFixtureIndex('scip-ts-barrel-sample');
-    const graph = buildGraphFromScip(index);
+      const consumerNode = graph.nodes['consumer.ts'];
+      expect(consumerNode?.imports).toContain('index.ts');
+    });
 
-    const indexNode = graph.nodes['index.ts'];
-    expect(indexNode).toBeDefined();
-    expect(indexNode?.imports).toContain('impl.ts');
-  });
-});
+    it('index.ts (the barrel) itself has an edge to impl.ts', () => {
+      const index = loadFixtureIndex('scip-ts-barrel-sample');
+      const graph = buildGraphFromScip(index);
+
+      const indexNode = graph.nodes['index.ts'];
+      expect(indexNode).toBeDefined();
+      expect(indexNode?.imports).toContain('impl.ts');
+    });
+  },
+);

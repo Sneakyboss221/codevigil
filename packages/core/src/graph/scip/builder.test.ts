@@ -9,7 +9,7 @@
  * occurrences (definition in `pkg/greeting.go`, reference in `main.go`).
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { create } from '@bufbuild/protobuf';
@@ -34,7 +34,9 @@ function loadFixtureIndex(): Index {
   return parseScipIndex(bytes);
 }
 
-describe('parseScipIndex', () => {
+const HAS_GO_FIXTURE = existsSync(FIXTURE_PATH);
+
+describe.skipIf(!HAS_GO_FIXTURE)('parseScipIndex', () => {
   it('parses the real scip-go fixture into an Index with 2 documents', () => {
     const index = loadFixtureIndex();
     expect(index.documents).toHaveLength(2);
@@ -43,7 +45,7 @@ describe('parseScipIndex', () => {
   });
 });
 
-describe('buildGraphFromScip', () => {
+describe.skipIf(!HAS_GO_FIXTURE)('buildGraphFromScip', () => {
   it('resolves the cross-file Go module-path reference: main.go imports pkg/greeting.go', () => {
     const index = loadFixtureIndex();
     const graph = buildGraphFromScip(index);

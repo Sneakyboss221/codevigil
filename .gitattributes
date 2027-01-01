@@ -1,0 +1,4 @@
+# Preserve exact line endings in diff/patch test fixtures (CRLF tests depend on it)
+*.diff binary
+*.patch binary
+*.scip binary

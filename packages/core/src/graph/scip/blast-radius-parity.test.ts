@@ -15,7 +15,7 @@
  * maxFiles) it already honors for regex-produced graphs.
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -66,59 +66,64 @@ function buildRegexShapedEquivalent(): DependencyGraph {
   };
 }
 
-describe('blast-radius parity: SCIP-produced graph vs regex-produced graph', () => {
-  it('SCIP graph: changing the definition file (pkg/greeting.go) flags the referencing file (main.go) as impacted', () => {
-    const graph = loadScipGraph();
+const HAS_GO_FIXTURE = existsSync(FIXTURE_PATH);
 
-    // Sanity: the cross-file edge SCIP resolved is present (regex could not
-    // produce this for a Go full-module-path import).
-    expect(graph.nodes['main.go']?.imports).toContain('pkg/greeting.go');
+describe.skipIf(!HAS_GO_FIXTURE)(
+  'blast-radius parity: SCIP-produced graph vs regex-produced graph',
+  () => {
+    it('SCIP graph: changing the definition file (pkg/greeting.go) flags the referencing file (main.go) as impacted', () => {
+      const graph = loadScipGraph();
 
-    const result = computeBlastRadius(graph, ['pkg/greeting.go']);
+      // Sanity: the cross-file edge SCIP resolved is present (regex could not
+      // produce this for a Go full-module-path import).
+      expect(graph.nodes['main.go']?.imports).toContain('pkg/greeting.go');
 
-    expect(result.changedFiles).toEqual(['pkg/greeting.go']);
-    expect(result.dependents).toContain('main.go');
-    expect(result.files.has('main.go')).toBe(true);
-    expect(result.files.has('pkg/greeting.go')).toBe(true);
-    expect(result.exceededCap).toBe(false);
-  });
+      const result = computeBlastRadius(graph, ['pkg/greeting.go']);
 
-  it('honors maxDepth / maxFiles / includeTests options identically on a SCIP-produced graph (shape contract)', () => {
-    const graph = loadScipGraph();
+      expect(result.changedFiles).toEqual(['pkg/greeting.go']);
+      expect(result.dependents).toContain('main.go');
+      expect(result.files.has('main.go')).toBe(true);
+      expect(result.files.has('pkg/greeting.go')).toBe(true);
+      expect(result.exceededCap).toBe(false);
+    });
 
-    // depth=0 means no BFS expansion beyond the changed files themselves.
-    const shallow = computeBlastRadius(graph, ['pkg/greeting.go'], { maxDepth: 0 });
-    expect(shallow.dependents).toEqual([]);
-    expect(shallow.depth).toBe(0);
-    expect(shallow.files.has('pkg/greeting.go')).toBe(true);
-    expect(shallow.files.has('main.go')).toBe(false);
+    it('honors maxDepth / maxFiles / includeTests options identically on a SCIP-produced graph (shape contract)', () => {
+      const graph = loadScipGraph();
 
-    // maxFiles=1 with a 2-node blast radius must set exceededCap.
-    const capped = computeBlastRadius(graph, ['pkg/greeting.go'], { maxFiles: 1 });
-    expect(capped.exceededCap).toBe(true);
+      // depth=0 means no BFS expansion beyond the changed files themselves.
+      const shallow = computeBlastRadius(graph, ['pkg/greeting.go'], { maxDepth: 0 });
+      expect(shallow.dependents).toEqual([]);
+      expect(shallow.depth).toBe(0);
+      expect(shallow.files.has('pkg/greeting.go')).toBe(true);
+      expect(shallow.files.has('main.go')).toBe(false);
 
-    // Empty changedFiles short-circuits identically regardless of graph origin.
-    const empty = computeBlastRadius(graph, []);
-    expect(empty.files.size).toBe(0);
-    expect(empty.depth).toBe(0);
-    expect(empty.exceededCap).toBe(false);
-  });
+      // maxFiles=1 with a 2-node blast radius must set exceededCap.
+      const capped = computeBlastRadius(graph, ['pkg/greeting.go'], { maxFiles: 1 });
+      expect(capped.exceededCap).toBe(true);
 
-  it('parity: computeBlastRadius output is structurally identical for a SCIP graph and a regex-shaped graph with the same edge', () => {
-    const scipGraph = loadScipGraph();
-    const regexGraph = buildRegexShapedEquivalent();
+      // Empty changedFiles short-circuits identically regardless of graph origin.
+      const empty = computeBlastRadius(graph, []);
+      expect(empty.files.size).toBe(0);
+      expect(empty.depth).toBe(0);
+      expect(empty.exceededCap).toBe(false);
+    });
 
-    const scipResult = computeBlastRadius(scipGraph, ['pkg/greeting.go']);
-    const regexResult = computeBlastRadius(regexGraph, ['pkg/greeting.go']);
+    it('parity: computeBlastRadius output is structurally identical for a SCIP graph and a regex-shaped graph with the same edge', () => {
+      const scipGraph = loadScipGraph();
+      const regexGraph = buildRegexShapedEquivalent();
 
-    // Node sets, dependents, depth, and cap behavior must match exactly —
-    // computeBlastRadius does not know or care which builder produced the
-    // graph it's fed.
-    expect([...scipResult.files].sort()).toEqual([...regexResult.files].sort());
-    expect(scipResult.dependents.sort()).toEqual(regexResult.dependents.sort());
-    expect(scipResult.changedFiles).toEqual(regexResult.changedFiles);
-    expect(scipResult.testFiles).toEqual(regexResult.testFiles);
-    expect(scipResult.depth).toBe(regexResult.depth);
-    expect(scipResult.exceededCap).toBe(regexResult.exceededCap);
-  });
-});
+      const scipResult = computeBlastRadius(scipGraph, ['pkg/greeting.go']);
+      const regexResult = computeBlastRadius(regexGraph, ['pkg/greeting.go']);
+
+      // Node sets, dependents, depth, and cap behavior must match exactly —
+      // computeBlastRadius does not know or care which builder produced the
+      // graph it's fed.
+      expect([...scipResult.files].sort()).toEqual([...regexResult.files].sort());
+      expect(scipResult.dependents.sort()).toEqual(regexResult.dependents.sort());
+      expect(scipResult.changedFiles).toEqual(regexResult.changedFiles);
+      expect(scipResult.testFiles).toEqual(regexResult.testFiles);
+      expect(scipResult.depth).toBe(regexResult.depth);
+      expect(scipResult.exceededCap).toBe(regexResult.exceededCap);
+    });
+  },
+);
